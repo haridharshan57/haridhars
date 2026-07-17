@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aviation Safety AI - ML Telemetry & Automated Excel Data Cleaning</title>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- SheetJS CDN for Excel (.xlsx/.xls/.csv) parsing & export on Vercel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="cockpit-theme">
+
+    <!-- Ambient Grid & Dynamic Background Glows -->
+    <div class="cockpit-grid-bg"></div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <!-- Application Layout -->
+    <div class="app-container">
+
+        <!-- Top Navigation Bar -->
+        <header class="app-header">
+            <div class="brand" onclick="switchView('homeView')">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-plane-up flight-icon-animated"></i>
+                </div>
+                <div>
+                    <h1>AVIA-SAFETY <span class="accent-text">AI</span></h1>
+                    <p class="subtitle">Machine Learning Telemetry System</p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="nav-tabs">
+                <button class="nav-tab active" data-view="homeView">
+                    <i class="fa-solid fa-plane"></i> Home
+                </button>
+                <button class="nav-tab" data-view="uploadView">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Upload & Clean Data
+                </button>
+                <button class="nav-tab" data-view="dashboardView" id="navDashboardTab">
+                    <i class="fa-solid fa-chart-line"></i> Prediction Dashboard <span class="pulse-badge-dot hidden" id="dashDot"></span>
+                </button>
+                <button class="nav-tab" data-view="simulatorView">
+                    <i class="fa-solid fa-sliders"></i> Pilot Simulator
+                </button>
+            </nav>
+
+            <div class="header-status-panel">
+                <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Light / Dark Theme">
+                    <i class="fa-solid fa-sun" id="themeIcon"></i> <span id="themeText">Light</span>
+                </button>
+                <div class="status-chip badge-live">
+                    <span class="pulse-dot"></span> ML ENGINE ONLINE
+                </div>
+                <div class="status-chip ml-metrics" id="mlMetricsChip">
+                    <i class="fa-solid fa-brain"></i> Stress Acc: <strong id="stressAcc">--%</strong> | Fatigue Acc: <strong id="fatigueAcc">--%</strong>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Views Container -->
+        <main class="main-content">
+
+            <!-- ================= VIEW 1: INTERACTIVE HERO HOME PAGE ================= -->
+            <section class="app-view active-view" id="homeView">
+                <div class="hero-card">
+                    <div class="hero-badge">
+                        <i class="fa-solid fa-shield-halved"></i> NEXT-GEN AVIATION SAFETY INTELLIGENCE
+                    </div>
+
+                    <div class="hero-flight-symbol-wrapper">
+                        <div class="radar-sweep-ring"></div>
+                        <div class="flight-symbol-core">
+                            <i class="fa-solid fa-plane-up hero-plane-icon"></i>
+                        </div>
+                        <div class="telemetry-ping ping-1"><i class="fa-solid fa-heart-pulse"></i> 84 BPM</div>
+                        <div class="telemetry-ping ping-2"><i class="fa-solid fa-wave-square"></i> 52ms HRV</div>
+                        <div class="telemetry-ping ping-3"><i class="fa-solid fa-brain"></i> EEG Alpha 9.5</div>
+                    </div>
+
+                    <h1 class="hero-title">Advancing Aviation Safety Through <span class="gradient-text">Machine Learning & Psychophysiological Data</span></h1>
+                    <p class="hero-description">An end-to-end AI platform that automatically ingests raw pilot Excel/CSV telemetry, performs intelligent missing value & outlier cleaning, predicts Stress and Fatigue levels, and visualizes comprehensive safety risk analytics.</p>
+
+                    <div class="hero-actions">
+                        <button class="btn-hero-primary" onclick="switchView('uploadView')">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Upload Excel Dataset
+                        </button>
+                        <button class="btn-hero-secondary" id="btnHomeSampleDemo">
+                            <i class="fa-solid fa-vial-circle-check"></i> Launch Sample Dataset Demo
+                        </button>
+                        <button class="btn-hero-outline" onclick="switchView('simulatorView')">
+                            <i class="fa-solid fa-gauge-high"></i> Try Live Telemetry Simulator
+                        </button>
+                    </div>
+
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon icon-cyan"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                            <h3>Automated Data Cleaner</h3>
+                            <p>Intelligent median/mode imputation & physiological outlier capping with audit trails.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon icon-purple"><i class="fa-solid fa-brain"></i></div>
+                            <h3>Dual ML Classifiers</h3>
+                            <p>RandomForest & GradientBoosting models classifying Stress, Fatigue, & Safety Risk Score.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon icon-green"><i class="fa-solid fa-chart-pie"></i></div>
+                            <h3>Prediction Dashboard</h3>
+                            <p>Real-time KPI metrics, scatter plots, risk distributions, and search/filterable pilot tables.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon icon-amber"><i class="fa-solid fa-file-excel"></i></div>
+                            <h3>Multi-Tab Excel Export</h3>
+                            <p>Export cleaned telemetry, predicted risk indices, and audit logs into a formatted `.xlsx` report.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ================= VIEW 2: DATASET UPLOADING & CLEANING ================= -->
+            <section class="app-view" id="uploadView">
+                <div class="card upload-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-file-excel icon-excel"></i> Upload Pilot Telemetry Dataset (.xlsx, .csv)</h2>
+                        <p>Upload your raw pilot psychophysiological telemetry dataset for automated AI cleaning and risk evaluation.</p>
+                    </div>
+
+                    <div class="dropzone" id="dropzone">
+                        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
+                        <div class="dropzone-inner">
+                            <div class="dropzone-icon">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <h3>Drag & Drop Excel / CSV File Here</h3>
+                            <p>or <button class="btn-browse" onclick="document.getElementById('fileInput').click()">Browse Files</button></p>
+                            <span class="file-limits">Supported formats: .xlsx, .xls, .csv (Up to 100,000 pilot records)</span>
+                        </div>
+                    </div>
+
+                    <!-- Cleaning Loader -->
+                    <div class="cleaning-loader hidden" id="cleaningLoader">
+                        <div class="spinner-radar"></div>
+                        <h3>Automated Data Preprocessing & ML Analysis in Progress...</h3>
+                        <p id="cleaningStatusMsg">Detecting physiological anomalies & imputing missing parameters...</p>
+                    </div>
+
+                    <!-- Data Cleaning Audit Summary Bar -->
+                    <div class="cleaning-summary-bar hidden" id="cleaningSummaryBar">
+                        <div class="summary-metric">
+                            <span class="label">Total Records</span>
+                            <span class="value" id="summaryTotalRows">0</span>
+                        </div>
+                        <div class="summary-metric">
+                            <span class="label">Missing Imputed</span>
+                            <span class="value accent-warning" id="summaryMissing">0</span>
+                        </div>
+                        <div class="summary-metric">
+                            <span class="label">Outliers Corrected</span>
+                            <span class="value accent-danger" id="summaryOutliers">0</span>
+                        </div>
+                        <div class="summary-metric">
+                            <span class="label">Data Quality Score</span>
+                            <span class="value accent-success" id="summaryQuality">100%</span>
+                        </div>
+                        <button class="btn-audit-toggle" id="btnToggleAudit">
+                            <i class="fa-solid fa-list-check"></i> View Audit Log
+                        </button>
+                        <button class="btn-proceed-dash" id="btnGoToDashboard">
+                            <i class="fa-solid fa-chart-line"></i> View Prediction Dashboard <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Audit Log Table -->
+                    <div class="audit-log-box hidden" id="auditLogBox">
+                        <h4><i class="fa-solid fa-clipboard-check"></i> Automated Data Cleaning Audit Trail</h4>
+                        <div class="audit-log-scroll">
+                            <table class="audit-table">
+                                <thead>
+                                    <tr>
+                                        <th>Target Row</th>
+                                        <th>Feature Column</th>
+                                        <th>Original Value</th>
+                                        <th>Cleaned Value</th>
+                                        <th>Correction Reason</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="auditTableBody">
+                                    <!-- Dynamic audit entries -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ================= VIEW 3: PREDICTION RESULT DASHBOARD ================= -->
+            <section class="app-view" id="dashboardView">
+                <div class="dashboard-grid">
+
+                    <!-- Dashboard Header Banner -->
+                    <div class="dashboard-banner">
+                        <div>
+                            <h2><i class="fa-solid fa-chart-line"></i> ML Telemetry & Risk Prediction Dashboard</h2>
+                            <p id="dashFileSubtitle">Displaying automated predictions for uploaded dataset</p>
+                        </div>
+                        <div class="banner-actions">
+                            <button class="btn-secondary-action" onclick="switchView('uploadView')">
+                                <i class="fa-solid fa-upload"></i> Upload Another File
+                            </button>
+                            <button class="btn-export-excel" id="btnExportExcel">
+                                <i class="fa-solid fa-file-export"></i> Download Cleaned Excel (.xlsx)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mandatory Pilot Rest Directives Alert -->
+                    <div class="alert-protocol-card hidden" id="restProtocolAlert">
+                        <div class="alert-protocol-header">
+                            <i class="fa-solid fa-triangle-exclamation pulse-alert-icon"></i>
+                            <h3>FLIGHT OPERATIONS SAFETY PROTOCOL: MANDATORY PILOT REST DIRECTIVES</h3>
+                        </div>
+                        <div class="alert-protocol-content">
+                            <div class="protocol-box critical-box">
+                                <span class="protocol-badge"><i class="fa-solid fa-bed"></i> CRITICAL RISK ALERTS</span>
+                                <p>Critical Risk Pilots must be <strong>rested for a minimum of 12 hours</strong> before flight assignment.</p>
+                                <strong id="alertCriticalCountText">0 Pilots Affected</strong>
+                            </div>
+                            <div class="protocol-box high-box">
+                                <span class="protocol-badge"><i class="fa-solid fa-clock"></i> HIGH RISK ALERTS</span>
+                                <p>High Risk Pilots must be <strong>rested for a minimum of 8 hours</strong> before flight assignment.</p>
+                                <strong id="alertHighCountText">0 Pilots Affected</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Executive KPI Row -->
+                    <div class="kpi-row">
+                        <div class="kpi-card">
+                            <div class="kpi-icon icon-cyan"><i class="fa-solid fa-users-viewfinder"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Total Pilots Analyzed</span>
+                                <h3 class="kpi-value" id="kpiPilots">0</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon icon-red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">High / Critical Alerts</span>
+                                <h3 class="kpi-value accent-danger" id="kpiCritical">0</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon icon-amber"><i class="fa-solid fa-heart-pulse"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Avg Heart Rate</span>
+                                <h3 class="kpi-value" id="kpiAvgHR">-- <small>BPM</small></h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon icon-green"><i class="fa-solid fa-wave-square"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Avg HRV Metric</span>
+                                <h3 class="kpi-value" id="kpiAvgHRV">-- <small>ms</small></h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon icon-purple"><i class="fa-solid fa-shield-cat"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Avg Composite Risk</span>
+                                <h3 class="kpi-value" id="kpiAvgRisk">--%</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row 1: Stress & Fatigue -->
+                    <div class="charts-row">
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-chart-pie"></i> Predicted Stress Level Distribution</h3>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="stressChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-chart-column"></i> Fatigue Level Breakdown</h3>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="fatigueChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row 2: Risk Correlation Scatter & Weather Impact -->
+                    <div class="charts-row">
+                        <div class="card chart-card flex-2">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-chart-line"></i> Safety Risk Score vs. Flight Hours & Telemetry</h3>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="riskScatterChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="card chart-card flex-1">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-cloud-bolt"></i> Risk Breakdown by Weather</h3>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="weatherRiskChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pilot Risk Table -->
+                    <section class="card table-card">
+                        <div class="card-header table-header-flex">
+                            <div>
+                                <h3><i class="fa-solid fa-table-list"></i> Cleaned Pilot Telemetry & ML Risk Predictions</h3>
+                                <p>Interactive search and filter across all predicted records</p>
+                            </div>
+
+                            <div class="table-controls">
+                                <div class="search-box">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="searchInput" placeholder="Search Pilot ID, Weather...">
+                                </div>
+
+                                <select id="riskFilterSelect" class="select-styled">
+                                    <option value="ALL">All Risk Statuses</option>
+                                    <option value="CRITICAL">CRITICAL</option>
+                                    <option value="HIGH RISK">HIGH RISK</option>
+                                    <option value="MODERATE RISK">MODERATE RISK</option>
+                                    <option value="LOW RISK">LOW RISK</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Pilot ID</th>
+                                        <th>Stress Level</th>
+                                        <th>Fatigue Level</th>
+                                        <th>Risk Index</th>
+                                        <th>Status</th>
+                                        <th>Mandatory Rest Requirement</th>
+                                        <th>Heart Rate</th>
+                                        <th>HRV (ms)</th>
+                                        <th>Respiration</th>
+                                        <th>GSR (uS)</th>
+                                        <th>Flight Hrs</th>
+                                        <th>Weather</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dataTableBody">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-footer">
+                            <span id="tableCountInfo">Showing 0 of 0 pilots</span>
+                        </div>
+                    </section>
+                </div>
+            </section>
+
+
+            <!-- ================= VIEW 4: SINGLE-PILOT SIMULATOR ================= -->
+            <section class="app-view" id="simulatorView">
+                <div class="card simulator-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-sliders"></i> Real-time Single Pilot Risk Simulator</h2>
+                        <p>Adjust telemetry sliders to simulate real-time cockpit conditions and calculate instantaneous risk score.</p>
+                    </div>
+
+                    <div class="simulator-layout">
+                        <div class="sim-controls-grid">
+                            <div class="sim-field">
+                                <label>Heart Rate (BPM): <span class="val-badge" id="simValHR">90</span></label>
+                                <input type="range" id="simHR" min="50" max="180" value="90">
+                            </div>
+
+                            <div class="sim-field">
+                                <label>HRV (ms): <span class="val-badge" id="simValHRV">45</span></label>
+                                <input type="range" id="simHRV" min="10" max="120" value="45">
+                            </div>
+
+                            <div class="sim-field">
+                                <label>Respiration Rate: <span class="val-badge" id="simValResp">18</span></label>
+                                <input type="range" id="simResp" min="10" max="40" value="18">
+                            </div>
+
+                            <div class="sim-field">
+                                <label>GSR / Galvanic Skin (uS): <span class="val-badge" id="simValGSR">4.5</span></label>
+                                <input type="range" id="simGSR" min="0.5" max="20.0" step="0.1" value="4.5">
+                            </div>
+
+                            <div class="sim-field">
+                                <label>EEG Alpha Wave: <span class="val-badge" id="simValAlpha">9.5</span></label>
+                                <input type="range" id="simAlpha" min="2.0" max="30.0" step="0.1" value="9.5">
+                            </div>
+
+                            <div class="sim-field">
+                                <label>EEG Beta Wave: <span class="val-badge" id="simValBeta">24.0</span></label>
+                                <input type="range" id="simBeta" min="5.0" max="45.0" step="0.1" value="24.0">
+                            </div>
+
+                            <div class="sim-field">
+                                <label>Eye Blink Rate (/min): <span class="val-badge" id="simValBlink">18</span></label>
+                                <input type="range" id="simBlink" min="5" max="50" value="18">
+                            </div>
+
+                            <div class="sim-field">
+                                <label>Flight Duty Hours: <span class="val-badge" id="simValHours">6.0</span></label>
+                                <input type="range" id="simHours" min="0.5" max="16.0" step="0.5" value="6.0">
+                            </div>
+
+                            <div class="sim-field">
+                                <label>Weather Condition:</label>
+                                <select id="simWeather" class="select-styled full-width">
+                                    <option value="Clear">Clear Skies</option>
+                                    <option value="Cloudy">Cloudy</option>
+                                    <option value="Rainy">Rainy / Severe</option>
+                                    <option value="Storm">Thunderstorm</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Live Gauge Output -->
+                        <div class="sim-output-panel">
+                            <div class="gauge-ring" id="simGaugeRing">
+                                <div class="gauge-inner">
+                                    <span class="gauge-score" id="simScoreText">0.0%</span>
+                                    <span class="gauge-label" id="simStatusText">ANALYZING</span>
+                                </div>
+                            </div>
+                            <div class="sim-predicted-tags">
+                                <div class="tag-box">
+                                    <span>Stress Inferred:</span>
+                                    <strong id="simStressResult">Medium</strong>
+                                </div>
+                                <div class="tag-box">
+                                    <span>Fatigue Inferred:</span>
+                                    <strong id="simFatigueResult">Medium</strong>
+                                </div>
+                            </div>
+                            <div class="sim-rest-alert-box" id="simRestAlertBox">
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                <span id="simRestAlertText">Rest Requirement: 8 Hours Minimum</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="app-footer">
+            <p>Advancing Aviation Safety Through Machine Learning & Psychophysiological Telemetry Processing</p>
+        </footer>
+    </div>
+
+    <!-- App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
